@@ -1,9 +1,11 @@
+name: dhi-db-dev
+
 services:
   # ──────────────────────────────────────────────
-  # PostgreSQL Server (Docker Hardened Image)
+  # PostgreSQL Server (Official latest – Debian based)
   # ──────────────────────────────────────────────
   postgres:
-    image: dhi.io/postgres:18-debian13
+    image: postgres:latest
     container_name: postgres-server
     restart: unless-stopped
     environment:
@@ -13,7 +15,8 @@ services:
     secrets:
       - postgres_password
     volumes:
-      - postgres_data:/var/lib/postgresql
+      - ./data/postgres:/var/lib/postgresql
+      - ./init/postgres:/docker-entrypoint-initdb.d:ro
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     networks:
@@ -24,12 +27,11 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
-    stop_signal: SIGINT
     stop_grace_period: 30s
 
   # PostgreSQL Client
   postgres-client:
-    image: dhi.io/postgres:18-debian13
+    image: postgres:latest
     container_name: postgres-client
     restart: unless-stopped
     depends_on:
@@ -40,12 +42,12 @@ services:
       PGPORT: 5432
       PGUSER: ${POSTGRES_USER:-postgres}
       PGDATABASE: ${POSTGRES_DB:-app}
-      PGPASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
     secrets:
       - postgres_password
     networks:
       - db-net
-    command: ["sleep", "infinity"]
+    entrypoint: ["sleep", "infinity"]
 
   # ──────────────────────────────────────────────
   # MySQL Server (Official latest)
@@ -63,8 +65,8 @@ services:
       - mysql_root_password
       - mysql_password
     volumes:
-      - mysql_data:/var/lib/mysql
-      - ./init/mysql:/docker-entrypoint-initdb.d:ro # .sql / .sql.gz files here
+      - ./data/mysql:/var/lib/mysql
+      - ./init/mysql:/docker-entrypoint-initdb.d:ro
     ports:
       - "${MYSQL_PORT:-3306}:3306"
     networks:
@@ -72,13 +74,8 @@ services:
     healthcheck:
       test:
         [
-          "CMD",
-          "mysqladmin",
-          "ping",
-          "-h",
-          "localhost",
-          "-uroot",
-          "-p$$(cat /run/secrets/mysql_root_password)",
+          "CMD-SHELL",
+          "mysqladmin ping -h localhost -uroot -p$$(cat /run/secrets/mysql_root_password) || exit 1",
         ]
       interval: 10s
       timeout: 5s
@@ -96,7 +93,6 @@ services:
         condition: service_healthy
     environment:
       MYSQL_HOST: mysql
-      MYSQL_PWD_FILE: /run/secrets/mysql_root_password
     secrets:
       - mysql_root_password
     networks:
@@ -107,12 +103,6 @@ networks:
   db-net:
     driver: bridge
     name: dhi-db-net
-
-volumes:
-  postgres_data:
-    name: dhi-postgres-data
-  mysql_data:
-    name: dhi-mysql-data
 
 secrets:
   postgres_password:

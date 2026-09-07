@@ -1,6 +1,5 @@
 storage
-__data
-__data/*
+__data/
 node_modules
 .venv
 .env
@@ -9,3 +8,4 @@ __pycache__/
 .storage/
 **/data/
 **/__data/
+secrets/
