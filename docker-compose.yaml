@@ -9,13 +9,13 @@ services:
     container_name: postgres-server
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_DB: ${POSTGRES_DB:-app}
+      POSTGRES_USER: ${POSTGRES_USER:-userr}
+      POSTGRES_DB: ${POSTGRES_DB:-db_books}
       POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
     secrets:
       - postgres_password
     volumes:
-      - ./data/postgres:/var/lib/postgresql
+      - ./__data/postgres:/var/lib/postgresql
       - ./init/postgres:/docker-entrypoint-initdb.d:ro
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
@@ -40,8 +40,8 @@ services:
     environment:
       PGHOST: postgres
       PGPORT: 5432
-      PGUSER: ${POSTGRES_USER:-postgres}
-      PGDATABASE: ${POSTGRES_DB:-app}
+      PGUSER: ${POSTGRES_USER:-userr}
+      PGDATABASE: ${POSTGRES_DB:-db_books}
       POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
     secrets:
       - postgres_password
@@ -58,14 +58,14 @@ services:
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root_password
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-app}
-      MYSQL_USER: ${MYSQL_USER:-app}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-db_books}
+      MYSQL_USER: ${MYSQL_USER:-userr}
       MYSQL_PASSWORD_FILE: /run/secrets/mysql_password
     secrets:
       - mysql_root_password
       - mysql_password
     volumes:
-      - ./data/mysql:/var/lib/mysql
+      - ./__data/mysql:/var/lib/mysql
       - ./init/mysql:/docker-entrypoint-initdb.d:ro
     ports:
       - "${MYSQL_PORT:-3306}:3306"
@@ -93,6 +93,10 @@ services:
         condition: service_healthy
     environment:
       MYSQL_HOST: mysql
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root_password
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-db_books}
+      MYSQL_USER: ${MYSQL_USER:-userr}
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_password
     secrets:
       - mysql_root_password
     networks:

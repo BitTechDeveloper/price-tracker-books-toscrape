@@ -110,9 +110,9 @@ async def main() -> None:
                 mysql_config = actor_input.get("mysql") or {
                     "host": "localhost",
                     "port": int(os.getenv("MYSQL_PORT", 3306)),
-                    "user": os.getenv("MYSQL_USER", "testuser"),
+                    "user": os.getenv("MYSQL_USER", "userr"),
                     "password": os.getenv("MYSQL_PASSWORD", ""),
-                    "database": os.getenv("MYSQL_DATABASE", "testdb"),
+                    "database": os.getenv("MYSQL_DATABASE", "db_books"),
                     "table": "books",
                 }
                 await export_to_mysql(data.items, mysql_config)
@@ -120,9 +120,9 @@ async def main() -> None:
                 postgres_config = actor_input.get("postgres") or {
                     "host": "localhost",
                     "port": int(os.getenv("POSTGRES_PORT", 5432)),
-                    "user": os.getenv("POSTGRES_USER", "testuser"),
+                    "user": os.getenv("POSTGRES_USER", "userr"),
                     "password": os.getenv("POSTGRES_PASSWORD", ""),
-                    "database": os.getenv("POSTGRES_DB", "testdb"),
+                    "database": os.getenv("POSTGRES_DB", "db_books"),
                     "table": "books",
                 }
                 await export_to_postgresql(data.items, postgres_config)
