@@ -107,21 +107,29 @@ async def main() -> None:
                 # Database exports via separate functions
                 await export_to_sqlite(data.items)
 
-                mysql_config = actor_input.get("mysql") or {
-                    "host": "localhost",
+                def read_secret(path: str) -> str:
+                    with open(path) as f:
+                        return f.read().strip()
+
+                # actor_input.get("mysql") or
+                mysql_config = {
+                    "host": "127.0.0.1",
                     "port": int(os.getenv("MYSQL_PORT", 3306)),
                     "user": os.getenv("MYSQL_USER", "userr"),
-                    "password": os.getenv("MYSQL_PASSWORD", ""),
+                    "password": os.getenv("MYSQL_PASSWORD")
+                    or read_secret("secrets/mysql_password.txt"),
                     "database": os.getenv("MYSQL_DATABASE", "db_books"),
                     "table": "books",
                 }
                 await export_to_mysql(data.items, mysql_config)
 
-                postgres_config = actor_input.get("postgres") or {
-                    "host": "localhost",
+                # actor_input.get("postgres") or
+                postgres_config = {
+                    "host": "127.0.0.1",
                     "port": int(os.getenv("POSTGRES_PORT", 5432)),
                     "user": os.getenv("POSTGRES_USER", "userr"),
-                    "password": os.getenv("POSTGRES_PASSWORD", ""),
+                    "password": os.getenv("POSTGRES_PASSWORD")
+                    or read_secret("secrets/postgres_password.txt"),
                     "database": os.getenv("POSTGRES_DB", "db_books"),
                     "table": "books",
                 }

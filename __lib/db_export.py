@@ -8,7 +8,7 @@ from apify import Actor
 async def export_to_sqlite(data_items: list[dict]) -> None:
     """Export crawled data to local SQLite file using sqlite3."""
     if not data_items:
-        await Actor.log.info("No items to export to SQLite.")
+        Actor.log.info("No items to export to SQLite.")
         return
 
     try:
@@ -46,7 +46,9 @@ async def export_to_sqlite(data_items: list[dict]) -> None:
             )
 
         conn.commit()
-        Actor.log.info(f"Exported {len(data_items)} rows to SQLite: data/result.sqlite")
+        Actor.log.info(
+            f"Exported {len(data_items)} rows to SQLite: __data/result.sqlite"
+        )
     except Exception as e:
         Actor.log.error(f"SQLite export failed: {str(e)}")
     finally:

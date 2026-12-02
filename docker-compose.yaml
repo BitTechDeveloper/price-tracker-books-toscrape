@@ -107,6 +107,11 @@ networks:
   db-net:
     driver: bridge
     name: dhi-db-net
+    driver_opts:
+      com.docker.network.bridge.name: br-dhi
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
 
 secrets:
   postgres_password:
